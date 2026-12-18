@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>คำนวณต้นทุนต่อจาน · ร้านซีฟู้ดตามสั่ง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0a1418;--tx:rgba(255,255,255,.95);--mu:rgba(255,255,255,.66);--line:rgba(255,255,255,.15);
+  --ok:#63e6a5;--warn:#ffd36b;--bad:#ff8585;--acc:#7fe3d4;
+  --r:24px;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--tx);font:16px/1.5 'Sarabun',system-ui,-apple-system,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(900px 720px at 0% 0%,rgba(22,98,94,.78),transparent 62%),
+             radial-gradient(900px 720px at 100% 100%,rgba(104,56,22,.74),transparent 62%),var(--bg)}
+h1,h2,h3,.pf{font-family:'Prompt','Sarabun',sans-serif;margin:0}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+i.ti{font-style:normal;line-height:1}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;box-shadow:0 0 0 6px rgba(127,227,212,.22)}
+
+/* ---------- glass ---------- */
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.115),rgba(255,255,255,.055));
+  border:1px solid var(--line);
+  -webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 12px 40px rgba(0,0,0,.32);border-radius:var(--r)}
+
+/* ---------- layout ---------- */
+.app{max-width:1180px;margin:0 auto;padding:12px 14px 0}
+.top{position:sticky;top:10px;z-index:40;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:10px;padding:7px 8px;border-radius:999px}
+.round{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;
+  background:rgba(255,255,255,.1);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);transition:background .2s}
+.round:hover{background:rgba(255,255,255,.2)}
+.round[hidden]{display:grid!important;visibility:hidden}
+.ttlbox{text-align:center;min-width:0}
+.ttlbox h1{font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.ttlbox .sub{font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:30px}
+.rail button{width:62px;height:62px;border-radius:22px;border:0;background:transparent;color:var(--mu);display:grid;place-items:center;align-content:center;gap:2px;font-size:11.5px;font-weight:600;transition:background .2s,color .2s}
+.rail button i{font-size:24px}
+.rail button:hover{color:#fff;background:rgba(255,255,255,.08)}
+.rail button[aria-current="page"]{background:rgba(255,255,255,.22);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+main{padding:18px 0 150px 86px}
+.foot{margin:26px 4px 0;font-size:13px;color:var(--mu);text-align:center}
+
+.pills{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:35;display:flex;padding:8px 10px;border-radius:999px;max-width:calc(100vw - 20px)}
+.pill{position:relative;padding:3px 20px;text-align:center;min-width:100px;max-width:200px}
+.pill+.pill::before{content:"";position:absolute;left:0;top:14%;bottom:14%;width:1px;background:var(--line)}
+.pill .l{font-size:12px;color:var(--mu);white-space:nowrap}
+.pill .v{font:600 19px/1.25 'Prompt',sans-serif;white-space:nowrap}
+.pill .s{font-size:11.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.pill .v.ok,.pill .s.ok{color:var(--ok)}.pill .v.warn,.pill .s.warn{color:var(--warn)}.pill .v.bad,.pill .s.bad{color:var(--bad)}
+
+@media(max-width:759px){
+  .rail{position:static;transform:none;flex-direction:row;justify-content:center;margin:12px auto 0;width:max-content;padding:6px;border-radius:26px}
+  .rail button{width:78px;height:54px;border-radius:20px;grid-auto-flow:row}
+  main{padding:14px 0 170px}
+  .pills{left:10px;right:10px;transform:none;bottom:10px;border-radius:26px;max-width:none;padding:8px 4px}
+  .pill{flex:1;min-width:0;padding:2px 4px}
+  .pill .v{font-size:15px}.pill .l,.pill .s{font-size:10.5px}
+  .ttlbox h1{font-size:17px}
+}
+
+/* ---------- popover / toast ---------- */
+.pop{position:absolute;right:0;top:calc(100% + 10px);width:min(370px,calc(100vw - 28px));padding:16px;z-index:50;border-radius:26px;display:grid;gap:12px;background:linear-gradient(180deg,rgba(40,60,66,.82),rgba(24,38,42,.82))}
+.pop[hidden]{display:none}
+.pop h2{font-size:15px;color:var(--mu);font-weight:500}
+.fld{display:grid;gap:4px;font-size:14px;color:var(--mu)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:999px;padding:5px 12px;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.fchip b{font-weight:600;color:var(--mu);font-size:12.5px}
+.fchip[aria-pressed="true"]{background:rgba(127,227,212,.25);border-color:rgba(127,227,212,.7)}
+.fchip[aria-pressed="true"] b{color:#fff}
+.fchip:disabled{opacity:.4;cursor:default}
+#toast{position:fixed;left:50%;top:84px;transform:translate(-50%,-14px);z-index:90;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;font-size:15px;max-width:calc(100vw - 30px);text-align:center;background:rgba(30,48,52,.92)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- controls ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.22);font-weight:600;font-size:15px;transition:background .2s}
+.btn:hover{background:rgba(255,255,255,.2)}
+.btn.primary{background:rgba(127,227,212,.26);border-color:rgba(127,227,212,.6)}
+.btn.primary:hover{background:rgba(127,227,212,.38)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.danger{border-color:rgba(255,133,133,.45);color:#ffc3c3}
+.btn.armed,.btn-del.armed{background:rgba(255,100,100,.38);border-color:rgba(255,133,133,.85);color:#fff}
+.btn-del{min-width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,133,133,.35);background:rgba(255,133,133,.1);color:#ffb3b3;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;white-space:nowrap;font-size:14px;font-weight:600}
+.btn-del:hover{background:rgba(255,133,133,.22)}
+.btn-del .lbl{display:none}
+input[type=text],input[type=number],input[type=search],select{width:100%;min-width:0;min-height:40px;padding:7px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.17);background:rgba(0,0,0,.3);color:var(--tx)}
+input:disabled,select:disabled{opacity:.62;background:rgba(255,255,255,.05);cursor:not-allowed}
+input::placeholder{color:rgba(255,255,255,.42)}
+select option,select optgroup{background:#14272b;color:#fff}
+input[type=number]{-moz-appearance:textfield}
+
+/* ---------- chips ---------- */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid currentColor;background:rgba(255,255,255,.05)}
+.chip.ok{color:var(--ok);background:rgba(99,230,165,.13)}
+.chip.warn{color:var(--warn);background:rgba(255,211,107,.13)}
+.chip.bad{color:var(--bad);background:rgba(255,133,133,.14)}
+.chip.none{color:var(--mu)}
+
+/* ---------- carousel ---------- */
+.stage{position:relative;margin:4px auto 0;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;--w:260px;border-radius:30px}
+.cover{position:absolute;left:50%;top:22px;border-radius:28px;overflow:hidden;cursor:pointer;border:1px solid rgba(255,255,255,.2);
+  box-shadow:0 26px 54px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.3);
+  transition:transform .45s cubic-bezier(.22,.8,.24,1),opacity .45s ease,filter .45s ease;will-change:transform;background:#10201f;color:#fff}
+.cover .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:grid;place-items:center;pointer-events:none}
+.cover .ghost{font-size:calc(var(--w)*.42);opacity:.16}
+.cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.34) 0,transparent 30%,transparent 42%,rgba(0,0,0,.86) 100%);pointer-events:none}
+.cover .tab{position:absolute;top:0;right:0;padding:5px 12px 6px 14px;border-radius:0 0 0 14px;background:rgba(10,20,24,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:600 12.5px 'Prompt',sans-serif;border-left:1px solid rgba(255,255,255,.2);border-bottom:1px solid rgba(255,255,255,.2)}
+.cover .fcb{position:absolute;top:12px;left:12px;max-width:calc(100% - 78px);display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:14px;font-size:clamp(10.5px,calc(var(--w)*.058),12.5px);font-weight:700;line-height:1.35;background:rgba(8,16,20,.72);border:1px solid currentColor;color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.cover .fcb.ok{color:var(--ok)}.cover .fcb.warn{color:var(--warn)}.cover .fcb.bad{color:var(--bad)}.cover .fcb.none{color:#e6eef0}
+.cover .info{position:absolute;left:16px;right:14px;bottom:16px;pointer-events:none}
+.cover .info h3{font-size:clamp(18px,calc(var(--w)*.09),26px);font-weight:600;line-height:1.25;text-shadow:0 2px 10px rgba(0,0,0,.6);overflow-wrap:anywhere}
+.cover .info p{margin:3px 0 0;font-size:13px;color:rgba(255,255,255,.82)}
+.cover.add{background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.4);display:grid;place-items:center;align-content:center;gap:8px;text-align:center;box-shadow:none}
+.cover.add i{font-size:46px;opacity:.85}
+.cover.add span{font:600 18px 'Prompt',sans-serif}
+.cover:focus-visible{outline-offset:-4px}
+.carctl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+.carctl .round{width:50px;height:50px}
+.carctl .round:disabled{opacity:.35;cursor:default}
+
+/* ---------- panels ---------- */
+.panel{padding:16px;margin-bottom:16px}
+.head{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.thumb{width:104px;height:124px;border-radius:20px;border:1px dashed rgba(255,255,255,.4);background:rgba(0,0,0,.25) center/cover no-repeat;display:grid;place-items:center;font-size:34px;color:var(--mu);overflow:hidden;padding:0;position:relative}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb small{position:absolute;bottom:4px;left:0;right:0;font-size:11px;background:rgba(0,0,0,.5);text-align:center;color:#fff}
+.hfields{display:grid;grid-template-columns:2fr 1.2fr;gap:12px}
+.hacts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:620px){.head{grid-template-columns:88px 1fr}.thumb{width:88px;height:108px}.hfields{grid-template-columns:1fr}}
+.lblt{font-size:13px;color:var(--mu);display:block;margin-bottom:3px}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.hdr h2{font-size:18px;font-weight:600}
+
+table.tbl{width:100%;border-collapse:collapse}
+.tbl th{font:600 12.5px 'Prompt',sans-serif;color:var(--mu);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:8px 6px;vertical-align:top;border-bottom:1px solid rgba(255,255,255,.07)}
+.tbl td.num,.tbl th.num{text-align:right}
+.tbl td.num{font-weight:600;padding-top:15px;white-space:nowrap}
+.tbl tfoot td{border:0;font-weight:700}
+.tbl.wide td.c-name{min-width:190px}
+.tbl.wide select[data-rf=c],.tbl.wide select[data-sf=c]{min-width:128px}
+.tbl.wide select[data-rf=u],.tbl.wide select[data-sf=u]{min-width:92px}
+.tbl.wide input[type=number]{min-width:68px}
+.tbl.wide td{padding:8px 4px}
+.inwrap{display:flex;align-items:center;gap:6px}
+.inwrap .unit{color:var(--mu);font-size:13.5px;white-space:nowrap}
+.stnote{display:block;margin-top:5px;font-size:13px;color:var(--mu)}
+.stnote b{color:var(--tx)}
+.empty{padding:22px;text-align:center;color:var(--mu)}
+
+.sum{display:grid;grid-template-columns:minmax(200px,1fr) 3fr;gap:16px;align-items:stretch}
+.sum .main{display:grid;align-content:center;padding:6px 10px}
+.sum .big{font:700 clamp(34px,5vw,48px)/1.1 'Prompt',sans-serif}
+.sum .l,.box .l{font-size:13px;color:var(--mu)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.box{padding:12px 14px;border-radius:18px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);display:grid;gap:3px;align-content:start}
+.box .v{font:600 22px/1.25 'Prompt',sans-serif}
+.box small{color:var(--mu);font-size:12.5px}
+.box.wide{grid-column:1/-1}
+@media(max-width:700px){.sum{grid-template-columns:1fr}}
+
+.bar{display:flex;height:22px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08);border:1px solid var(--line);margin:6px 0 12px}
+.bar span{display:block;height:100%;min-width:2px;transition:width .3s}
+.legend{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 18px}
+.legend li{display:flex;align-items:center;gap:8px;font-size:15px}
+.legend .sw{width:12px;height:12px;border-radius:4px;flex:none}
+.legend .n{flex:1;min-width:0;overflow-wrap:anywhere}
+.legend .v{color:var(--mu);white-space:nowrap}
+
+/* stock / summary */
+.search{display:flex;align-items:center;gap:10px;padding:6px 14px;margin-bottom:16px;border-radius:999px}
+.search i{font-size:20px;color:var(--mu)}
+.search input{border:0;background:transparent;min-height:40px;padding:0}
+.sec{margin-bottom:16px;padding:14px 16px}
+.sec .shd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.sec .shd h2{font-size:17px;font-weight:600;display:flex;align-items:center;gap:9px}
+.sec .shd .dot{width:12px;height:12px;border-radius:4px}
+.sec .shd .meta{color:var(--mu);font-size:14px;flex:1}
+.sec .btn{min-height:36px;padding:4px 14px;font-size:14px}
+.linkbtn{background:none;border:0;padding:0;text-align:left;font-weight:600;color:var(--tx);text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px}
+.linkbtn:hover{text-decoration-color:var(--acc)}
+tr.grp th{padding:14px 6px 8px;font-size:15px;color:var(--tx);border-bottom:1px solid var(--line)}
+tr.grp th span{color:var(--mu);font:400 14px 'Sarabun',sans-serif;margin-left:10px}
+
+/* ---------- responsive tables → cards ---------- */
+@media(max-width:1180px){
+  .tbl.wide thead{display:none}
+  .tbl.wide,.tbl.wide tbody,.tbl.wide tfoot{display:block}
+  .tbl.wide tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px 12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+  .tbl.wide td{display:block;padding:0;border:0}
+  .tbl.wide td.num{padding:0;text-align:left}
+  .tbl.wide td::before{content:attr(data-label);display:block;font-size:12px;color:var(--mu);margin-bottom:2px;font-weight:400}
+  .tbl.wide td.c-name{grid-column:1/-1}
+  .tbl.wide td.c-del{align-self:end}
+  .tbl.wide td.c-del::before,.tbl.wide td.nolbl::before{display:none}
+  .tbl.wide .btn-del .lbl{display:inline}
+  .tbl.wide tfoot tr{display:flex;justify-content:space-between}
+}
+@media(max-width:720px){
+  .tbl.sm thead{display:none}
+  .tbl.sm,.tbl.sm tbody{display:block}
+  .tbl.sm tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:10px 4px;border-bottom:1px solid var(--line)}
+  .tbl.sm tr.grp{display:block;padding:0}
+  .tbl.sm td{display:block;padding:0;border:0}
+  .tbl.sm td.num{padding:0;text-align:left}
+  .tbl.sm td::before{content:attr(data-label);display:block;font-size:12px;color:var(--mu);font-weight:400}
+  .tbl.sm td.c-name{grid-column:1/-1;font-size:17px}
+  .tbl.sm td.c-name::before{display:none}
+  .tbl.sm tr.grp th{display:block}
+}
+
+.btn[aria-pressed="true"]{background:rgba(255,211,107,.22);border-color:rgba(255,211,107,.7);color:#ffe6a3}
+.cover.zero .bg{opacity:.55}
+.listbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.listbar h2{font-size:20px;font-weight:600}
+.mlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.mrow{display:flex;align-items:flex-start;gap:4px;padding:8px;border-radius:24px}
+.mopen{flex:1;min-width:0;display:flex;align-items:center;gap:14px;text-align:left;background:none;border:0;padding:4px;border-radius:18px}
+.mopen:hover .mname{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+.mth{width:78px;height:94px;border-radius:18px;flex:none;overflow:hidden;position:relative;border:1px solid var(--line);background:#10201f}
+.mth img,.mth .g{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:grid;place-items:center}
+.mth .g i{font-size:32px;opacity:.5}
+.mbody{display:grid;gap:4px;min-width:0}
+.mname{font:600 18px/1.3 'Prompt',sans-serif;overflow-wrap:anywhere}
+.mmeta{font-size:13.5px;color:var(--mu)}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mchips b{font:600 15px 'Prompt',sans-serif}
+.star{width:44px;height:44px;border-radius:50%;flex:none;border:1px solid var(--line);background:rgba(255,255,255,.07);display:grid;place-items:center;font-size:22px;color:var(--mu)}
+.star[aria-pressed="true"]{color:var(--warn);background:rgba(255,211,107,.18);border-color:rgba(255,211,107,.6)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top glass" id="top">
+    <button class="round" id="backBtn" data-act="back" aria-label="ย้อนกลับ" title="ย้อนกลับ" hidden><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+    <div class="ttlbox"><h1 id="pgTitle">เมนูอาหาร</h1><div class="sub" id="pgSub"></div></div>
+    <button class="round" id="popBtn" data-act="pop" aria-label="ตัวกรองและตั้งค่า" title="ตัวกรองและตั้งค่า" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i></button>
+    <div class="pop glass" id="pop" role="dialog" aria-label="ตัวกรองและตั้งค่า" hidden>
+      <label class="fld">Food Cost เป้าหมาย (%)
+        <input type="number" id="targetIn" min="1" max="99" step="0.5" inputmode="decimal">
+      </label>
+      <div>
+        <h2 id="chipsH">กรองหมวดเมนู</h2>
+        <div class="chips" id="chips" role="group" aria-labelledby="chipsH"></div>
+      </div>
+      <button class="btn" data-act="autocat"><i class="ti ti-wand" aria-hidden="true"></i>จัดหมวดอัตโนมัติ</button>
+      <button class="btn" data-act="copy"><i class="ti ti-clipboard-text" aria-hidden="true"></i>คัดลอกสรุป</button>
+    </div>
+  </header>
+
+  <nav class="rail glass" id="rail" aria-label="หน้าหลัก">
+    <button data-act="nav" data-v="menu" aria-label="เมนู" title="เมนู"><i class="ti ti-chef-hat" aria-hidden="true"></i><span>เมนู</span></button>
+    <button data-act="nav" data-v="stock" aria-label="Stock" title="Stock"><i class="ti ti-package" aria-hidden="true"></i><span>Stock</span></button>
+    <button data-act="nav" data-v="summary" aria-label="สรุป Food Cost" title="สรุป Food Cost"><i class="ti ti-chart-pie" aria-hidden="true"></i><span>สรุป</span></button>
+  </nav>
+
+  <main id="view" tabindex="-1"></main>
+</div>
+<div class="pills glass" id="pills" aria-label="สรุปตัวเลข"></div>
+<div id="toast" class="glass" role="status" aria-live="polite"></div>
+<input type="file" id="imgFile" accept="image/*" hidden>
+
+<script>
+'use strict';
+/* =====================================================================
+   ข้อมูลหมวดหมู่
+   ===================================================================== */
+const KEY='dish-cost-v1';
+const GROUPS=[
+  {g:'ซีฟู้ด',color:'#5cc8ff',subs:['กุ้ง','ปลา','หมึก','หอย','ปู']},
+  {g:'เนื้อสัตว์และไข่',color:'#ff8f8f',subs:['หมู','ไก่','ไข่']},
+  {g:'ผักและสมุนไพร',color:'#7ddc8a',subs:['ผัก','สมุนไพร/เครื่องเทศ']},
+  {g:'เครื่องปรุงและซอส',color:'#ffbd59',subs:['เครื่องปรุง','ซอส/น้ำจิ้ม']},
+  {g:'ของแห้งและข้าว',color:'#e8d27a',subs:['ข้าว/เส้น','น้ำมัน','แป้ง']},
+  {g:'บรรจุภัณฑ์และอื่นๆ',color:'#b9a3ff',subs:['ภาชนะ/ถุง','แก๊ส/พลังงาน','อื่นๆ']}
+];
+const NOGROUP={g:'ยังไม่จัดหมวด',color:'#9fb0b6',subs:[]};
+const SUB2G={};GROUPS.forEach(g=>g.subs.forEach(s=>SUB2G[s]=g));
+const MENU_CATS=['อาหารจานเดียว','ผัด','ทอด','ต้ม/แกง','ยำ/ตำ','นึ่ง/เผา','ของทานเล่น/เครื่องเคียง','เครื่องดื่ม','ของหวาน','สูตรย่อย/ซอส'];
+const CAT_LEGACY={'ยำ':'ยำ/ตำ','ข้าว/เส้น':'อาหารจานเดียว','เครื่องดื่ม/ของหวาน':'เครื่องดื่ม'};
+const CAT_HUE={'__all':195,'__fav':44,'__none':200,'อาหารจานเดียว':48,'ผัด':355,'ทอด':32,'ต้ม/แกง':14,'ยำ/ตำ':100,'นึ่ง/เผา':188,'ของทานเล่น/เครื่องเคียง':285,'เครื่องดื่ม':215,'ของหวาน':322,'สูตรย่อย/ซอส':150};
+const CAT_ICON={'__all':'ti-layout-grid','__fav':'ti-star-filled','__none':'ti-help-circle','อาหารจานเดียว':'ti-bowl-chopsticks','ผัด':'ti-flame','ทอด':'ti-fish','ต้ม/แกง':'ti-soup','ยำ/ตำ':'ti-salad','นึ่ง/เผา':'ti-grill','ของทานเล่น/เครื่องเคียง':'ti-burger','เครื่องดื่ม':'ti-glass-full','ของหวาน':'ti-ice-cream-2','สูตรย่อย/ซอส':'ti-bottle'};
+const UNITS=['กก.','ลิตร','ชิ้น'];
+const STLBL={ok:'ตามเป้า',warn:'สูงกว่าเป้าเล็กน้อย',bad:'สูงเกินเป้า'};
+const STICON={ok:'ti-circle-check',warn:'ti-alert-triangle',bad:'ti-alert-octagon'};
+
+const STOCK_RULES=[
+  [/ถุง|กล่อง|ภาชนะ|แก้ว|หลอด|ช้อน|ฝา/,'ภาชนะ/ถุง'],
+  [/แก๊ส|แก๋ส|ถ่าน|ไฟฟ้า/,'แก๊ส/พลังงาน'],
+  [/น้ำมัน/,'น้ำมัน'],
+  [/น้ำปลา|ปลาร้า|เกลือ|น้ำตาล|พริกไทย|ผงชูรส|ซีอิ๊ว|เครื่องปรุง|น้ำส้ม/,'เครื่องปรุง'],
+  [/ซอส|น้ำจิ้ม|น้ำพริก|เต้าเจี้ยว/,'ซอส/น้ำจิ้ม'],
+  [/หมึก/,'หมึก'],[/กุ้ง/,'กุ้ง'],[/ปลา/,'ปลา'],[/หอย/,'หอย'],[/ปู/,'ปู'],
+  [/หมู/,'หมู'],[/ไก่/,'ไก่'],[/ไข่/,'ไข่'],[/แป้ง/,'แป้ง'],
+  [/ผัก|เห็ด|มะเขือ|กะหล่ำ|คะน้า|แตงกวา|ถั่ว|ข้าวโพด|ต้นหอม/,'ผัก'],
+  [/ข้าว|เส้น|บะหมี่|เฝอ|ก๋วยเตี๋ยว/,'ข้าว/เส้น'],
+  [/กะเพรา|โหระพา|ตะไคร้|ข่า|ใบมะกรูด|มะนาว|กระเทียม|พริก|หอม|ขิง|ขมิ้น|ผักชี|สะระแหน่|เครื่องเทศ/,'สมุนไพร/เครื่องเทศ']
+];
+const MENU_RULES=[
+  [/ซอส|น้ำจิ้ม|น้ำซุป|เครื่องแกง|น้ำพริก/,'สูตรย่อย/ซอส'],
+  [/ต้ม|แกง|ซุป|ชาบู|สุกี้|หม้อไฟ/,'ต้ม/แกง'],
+  [/ยำ|ลาบ|น้ำตก|ตำ|พล่า/,'ยำ/ตำ'],
+  [/ข้าว|เส้น|ก๋วยเตี๋ยว|บะหมี่|ราดหน้า|ผัดไทย|จานเดียว/,'อาหารจานเดียว'],
+  [/ผัด/,'ผัด'],
+  [/ทอด|ชุบแป้ง/,'ทอด'],
+  [/นึ่ง|เผา|ย่าง|อบ|ปิ้ง/,'นึ่ง/เผา'],
+  [/ทานเล่น|เครื่องเคียง|ปอเปี๊ยะ|สลัด|เฟรนช์ฟราย/,'ของทานเล่น/เครื่องเคียง'],
+  [/ไอศกรีม|ขนม|หวาน|บัวลอย|เฉาก๊วย|ลอดช่อง/,'ของหวาน'],
+  [/เครื่องดื่ม|ชา|กาแฟ|โซดา|สมูทตี้|นม|น้ำ(?:อัดลม|ส้ม|มะนาว|ผลไม้|เปล่า|แข็ง|ปั่น)/,'เครื่องดื่ม']
+];
+const guess=(rules,name)=>{name=String(name||'');for(const [re,c] of rules)if(re.test(name))return c;return ''};
+
+/* =====================================================================
+   ข้อมูลตัวอย่าง (ตัวเลขสมมติ)
+   ===================================================================== */
+function defaults(){
+  const rows=[
+    ['กุ้งสด','กุ้ง',350,'กก.',4.5,3],['ปลากะพงสด','ปลา',220,'กก.',6,4],['ปลาหมึก','หมึก',260,'กก.',2.5,3],['หอยแมลงภู่','หอย',90,'กก.',5,3],
+    ['หมูสับ','หมู',160,'กก.',3,2],['ไข่ไก่','ไข่',5,'ชิ้น',60,30],
+    ['ใบกะเพรา','สมุนไพร/เครื่องเทศ',100,'กก.',0.8,0.5],['พริก กระเทียม','สมุนไพร/เครื่องเทศ',120,'กก.',1.2,0.5],['กระเทียมสับ','สมุนไพร/เครื่องเทศ',80,'กก.',1,0.5],
+    ['ข่า ตะไคร้ ใบมะกรูด','สมุนไพร/เครื่องเทศ',80,'กก.',0.6,0.5],['มะนาว กระเทียม พริก','สมุนไพร/เครื่องเทศ',100,'กก.',1,0.5],
+    ['ผักตกแต่ง','ผัก',50,'กก.',1.5,1],['เห็ดฟาง','ผัก',70,'กก.',0,0.5],['ผักสดเคียง','ผัก',50,'กก.',2,1],
+    ['ซอส เครื่องปรุง','ซอส/น้ำจิ้ม',60,'ลิตร',4,2],['พริกไทย เกลือ ซอส','เครื่องปรุง',60,'กก.',2,1],['น้ำพริกเผาต้มยำ','ซอส/น้ำจิ้ม',120,'กก.',1,0.5],
+    ['มะนาว น้ำปลา','เครื่องปรุง',60,'ลิตร',0.8,1],['น้ำจิ้มซีฟู้ด','ซอส/น้ำจิ้ม',80,'ลิตร',2,1],
+    ['น้ำมันพืช','น้ำมัน',55,'ลิตร',15,10],['ข้าวสวย','ข้าว/เส้น',30,'กก.',25,10]
+  ];
+  const stock=rows.map((r,i)=>({id:'s'+(i+1),n:r[0],c:r[1],p:r[2],u:r[3],q:r[4],min:r[5]}));
+  const by=n=>stock.find(s=>s.n===n);
+  const mk=(n,price,cat,list)=>({n,price,cat,items:list.map(([nm,q,y])=>{const s=by(nm);return{sid:s.id,n:s.n,c:s.c,p:s.p,u:s.u,q,y}})});
+  const d={ver:3,target:35,nextId:stock.length+1,stock,menus:[
+    mk('ผัดกะเพราหมู',80,'ผัด',[['หมูสับ',100,100],['ใบกะเพรา',20,100],['พริก กระเทียม',25,100],['น้ำมันพืช',20,100],['ซอส เครื่องปรุง',30,100],['ไข่ไก่',1,100],['ข้าวสวย',200,100]]),
+    mk('กุ้งทอดกระเทียม',220,'ทอด',[['กุ้งสด',130,70],['กระเทียมสับ',25,100],['น้ำมันพืช',60,100],['พริกไทย เกลือ ซอส',10,100],['ผักตกแต่ง',40,100]]),
+    mk('ต้มยำทะเลรวมมิตร',220,'ต้ม/แกง',[['กุ้งสด',50,70],['ปลาหมึก',50,75],['หอยแมลงภู่',100,45],['ข่า ตะไคร้ ใบมะกรูด',30,100],['เห็ดฟาง',60,100],['น้ำพริกเผาต้มยำ',30,100],['มะนาว น้ำปลา',20,100]]),
+    mk('ปลากะพงนึ่งมะนาว',350,'นึ่ง/เผา',[['ปลากะพงสด',300,55],['น้ำจิ้มซีฟู้ด',100,100],['มะนาว กระเทียม พริก',60,100],['ผักสดเคียง',100,100]])
+  ]};
+  d.menus[1].fav=true;d.menus[3].fav=true;
+  return d;
+}
+
+/* =====================================================================
+   state / storage
+   ===================================================================== */
+const isNum=v=>typeof v==='number'&&isFinite(v);
+const nz=(v,d=0)=>{const n=typeof v==='string'?parseFloat(v):v;return isNum(n)?n:d};
+function normalize(d){
+  const o={ver:3,target:isNum(d.target)&&d.target>0?d.target:35,nextId:1,stock:[],menus:[]};
+  const seen=new Set();let maxId=0;
+  (d.stock||[]).forEach(s=>{
+    if(!s||typeof s!=='object')return;
+    let id=typeof s.id==='string'&&s.id&&!seen.has(s.id)?s.id:'';
+    if(!id){id='s'+(++maxId+1000)}
+    seen.add(id);const m=/^s(\d+)$/.exec(id);if(m)maxId=Math.max(maxId,+m[1]);
+    o.stock.push({id,n:String(s.n??''),c:String(s.c??''),p:nz(s.p),u:UNITS.includes(s.u)?s.u:'กก.',q:nz(s.q),min:nz(s.min)});
+  });
+  o.nextId=Math.max(maxId+1,nz(d.nextId,1));
+  (d.menus||[]).forEach(m=>{
+    if(!m||typeof m!=='object')return;
+    const mm={n:String(m.n??''),price:Math.max(0,nz(m.price)),cat:(c=>CAT_LEGACY[c]||c)(String(m.cat??'')),items:[]};
+    if(m.fav===true)mm.fav=true;
+    if(typeof m.img==='string'&&m.img.startsWith('data:image/'))mm.img=m.img;
+    (Array.isArray(m.items)?m.items:[]).forEach(it=>{
+      if(!it||typeof it!=='object')return;
+      mm.items.push({sid:typeof it.sid==='string'?it.sid:'',n:String(it.n??''),c:String(it.c??''),p:nz(it.p),u:UNITS.includes(it.u)?it.u:'กก.',q:nz(it.q),y:nz(it.y,100)});
+    });
+    o.menus.push(mm);
+  });
+  return o;
+}
+function load(){
+  try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&Array.isArray(d.stock)&&Array.isArray(d.menus))return normalize(d)}}catch(e){}
+  return defaults();
+}
+let warnedSave=false;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));return true}
+  catch(e){if(!warnedSave){warnedSave=true;toast('บันทึกลงเครื่องไม่สำเร็จ (พื้นที่เต็มหรือถูกบล็อก)')}return false}
+}
+let S=load();
+const ui={page:'menu',idx:null,pos:0,listKey:'',from:'',search:'',pop:false};
+
+/* =====================================================================
+   สูตรคำนวณ (ห้ามเปลี่ยน)
+   ===================================================================== */
+const mult=u=>(u==='กก.'||u==='ลิตร')?1000:1;
+const useUnit=u=>u==='กก.'?'กรัม':u==='ลิตร'?'มล.':'ชิ้น';
+const stockOf=id=>S.stock.find(s=>s.id===id);
+function resolve(it){const s=it.sid?stockOf(it.sid):null;return s?{n:s.n,c:s.c,p:s.p,u:s.u,s}:{n:it.n,c:it.c,p:it.p,u:it.u,s:null}}
+function itemCost(it){const r=resolve(it);if(!(it.y>0))return 0;return r.p*it.q/mult(r.u)/(it.y/100)}
+const menuCost=m=>m.items.reduce((a,it)=>a+itemCost(it),0);
+const fcOf=(m,cost)=>m.price>0?cost/m.price*100:null;
+function fcStatus(fc){if(fc==null)return null;const t=S.target;if(fc<=t+1e-9)return'ok';if(fc<=t+5+1e-9)return'warn';return'bad'}
+const suggestPrice=cost=>cost/(S.target/100);
+function servings(m){
+  let best=null,who=null;
+  for(const it of m.items){
+    const s=it.sid?stockOf(it.sid):null;if(!s)continue;
+    if(!(it.q>0)||!(it.y>0))continue;
+    const n=Math.max(0,s.q)*mult(s.u)/(it.q/(it.y/100));
+    if(best===null||n<best){best=n;who=s}
+  }
+  return best===null?null:{n:Math.floor(best+1e-9),who};
+}
+function stStatus(s){if(s.q<=0)return'out';if(s.min>0&&s.q<=s.min)return'low';return'ok'}
+const ST_LBL={ok:'พอ',low:'ใกล้หมด',out:'หมด'},ST_CLS={ok:'ok',low:'warn',out:'bad'},ST_ICON={ok:'ti-circle-check',low:'ti-alert-triangle',out:'ti-circle-x'};
+const stockValue=()=>S.stock.reduce((a,s)=>a+s.p*s.q,0);
+function avgFC(list){const f=list.map(m=>fcOf(m,menuCost(m))).filter(x=>x!=null);return f.length?f.reduce((a,b)=>a+b,0)/f.length:null}
+
+/* =====================================================================
+   helpers
+   ===================================================================== */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f0=n=>Math.round(n).toLocaleString('en-US');
+const f1=n=>n.toFixed(1);
+const fq=n=>String(+n.toFixed(3));
+const baht=n=>(n<0?'-':'')+'฿'+f2(Math.abs(n));
+const fmtT=()=>String(+S.target.toFixed(1));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const groupOf=c=>SUB2G[c]||NOGROUP;
+const chip=(cls,label,icon)=>`<span class="chip ${cls}"><i class="ti ${icon}" aria-hidden="true"></i>${label}</span>`;
+const fcChip=st=>chip(st,STLBL[st],STICON[st]);
+const stChip=st=>chip(ST_CLS[st],ST_LBL[st],ST_ICON[st]);
+const view=$('#view');
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2800)}
+
+function catOptions(sel){
+  let h=`<option value=""${!sel?' selected':''}>— ไม่ระบุ —</option>`;
+  GROUPS.forEach(g=>{h+=`<optgroup label="${g.g}">`+g.subs.map(c=>`<option value="${c}"${c===sel?' selected':''}>${c}</option>`).join('')+'</optgroup>'});
+  if(sel&&!SUB2G[sel])h+=`<option value="${esc(sel)}" selected>${esc(sel)}</option>`;
+  return h;
+}
+const unitOptions=sel=>UNITS.map(u=>`<option value="${u}"${u===sel?' selected':''}>1 ${u}</option>`).join('');
+function stockOptions(selId){
+  let h=`<option value=""${!selId?' selected':''}>กำหนดเอง…</option>`;
+  [...GROUPS,NOGROUP].forEach(g=>{
+    const l=S.stock.filter(s=>groupOf(s.c)===g);if(!l.length)return;
+    h+=`<optgroup label="${g.g}">`+l.map(s=>`<option value="${s.id}"${s.id===selId?' selected':''}>${esc(s.n||'(ไม่มีชื่อ)')}</option>`).join('')+'</optgroup>';
+  });
+  return h;
+}
+function keepFocus(fn){
+  const a=document.activeElement;const k=a&&a.dataset?a.dataset.k:null;
+  let ss=null,se=null;try{ss=a.selectionStart;se=a.selectionEnd}catch(e){}
+  fn();
+  if(k){const el=view.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el){el.focus({preventScroll:true});try{if(ss!=null&&el.type==='text')el.setSelectionRange(ss,se)}catch(e){}}}
+}
+
+/* =====================================================================
+   routing
+   ===================================================================== */
+function menusOf(key){
+  return S.menus.map((m,i)=>i).filter(i=>{const m=S.menus[i];
+    if(key==='__all')return true;
+    if(key==='__fav')return !!m.fav;
+    if(key==='__none')return !MENU_CATS.includes(m.cat);
+    return m.cat===key});
+}
+function catDefs(){
+  const d=[{key:'__all',label:'ทั้งหมด'},{key:'__fav',label:'เมนูเด่น'},...MENU_CATS.map(c=>({key:c,label:c}))];
+  if(menusOf('__none').length)d.push({key:'__none',label:'ไม่ระบุหมวด'});
+  d.forEach(x=>x.list=menusOf(x.key));
+  return d;
+}
+const catLabel=key=>key==='__all'?'ทั้งหมด':key==='__fav'?'เมนูเด่น':key==='__none'?'ไม่ระบุหมวด':key;
+const validKey=k=>k==='__all'||k==='__fav'||k==='__none'||MENU_CATS.includes(k);
+const listHash=key=>'#menu/cat/'+encodeURIComponent(key);
+function parseHash(){
+  const parts=location.hash.replace(/^#/,'').split('/');const p=parts[0],a=parts[1];
+  if(p==='stock')return{page:'stock'};
+  if(p==='summary')return{page:'summary'};
+  if(p==='menu'&&a==='cat'){let k='';try{k=decodeURIComponent(parts[2]||'')}catch(e){}if(validKey(k))return{page:'list',key:k}}
+  if(p==='menu'&&a!==undefined&&a!==''){const i=+a;if(Number.isInteger(i)&&S.menus[i])return{page:'recipe',idx:i}}
+  return{page:'menu'};
+}
+function route(){
+  const r=parseHash(),prev=ui.page;
+  ui.page=r.page;
+  if(r.page==='recipe')ui.idx=r.idx;
+  else if(r.page==='list')ui.listKey=r.key;
+  else if(r.page==='menu'&&ui.listKey&&(prev==='list'||prev==='recipe')){
+    const k=catDefs().findIndex(d=>d.key===ui.listKey);if(k>=0)ui.pos=k;
+  }
+  setPop(false);
+  renderAll();
+  window.scrollTo(0,0);
+  if(r.page==='recipe'&&ui.focusName){ui.focusName=false;const el=$('#mname');if(el){el.focus();el.select()}}
+}
+const go=h=>{if(location.hash===h)route();else location.hash=h};
+function backTarget(){
+  if(ui.page==='recipe'){
+    if(ui.from==='summary')return'#summary';
+    const m=S.menus[ui.idx];
+    return listHash(ui.listKey||(m&&MENU_CATS.includes(m.cat)?m.cat:'__all'));
+  }
+  return'#menu';
+}
+
+/* =====================================================================
+   render: header / rail / pills
+   ===================================================================== */
+const fcTxt=ids=>{const a=avgFC(ids.map(i=>S.menus[i]));return a==null?'—':f1(a)+'%'};
+function renderHeader(){
+  let t,s;
+  if(ui.page==='stock'){t='Stock วัตถุดิบ';s=`${S.stock.length} รายการ · มูลค่า ฿${f0(stockValue())}`}
+  else if(ui.page==='summary'){t='สรุป Food Cost';s=`${S.menus.length} เมนู · เป้าหมาย ${fmtT()}%`}
+  else if(ui.page==='recipe'){const m=S.menus[ui.idx];t=m.n||'(ยังไม่ตั้งชื่อ)';s=`${m.cat||'ไม่ระบุหมวด'} · สูตรและวัตถุดิบ`}
+  else if(ui.page==='list'){const ids=menusOf(ui.listKey);t=catLabel(ui.listKey);s=`${ids.length} เมนู · Food Cost เฉลี่ย ${fcTxt(ids)}`}
+  else{t='เมนูอาหาร';const ids=S.menus.map((m,i)=>i);s=`${ids.length} เมนู · Food Cost เฉลี่ย ${fcTxt(ids)}`}
+  $('#pgTitle').textContent=t;$('#pgSub').textContent=s;
+  $('#backBtn').hidden=(ui.page==='menu');
+}
+function renderRail(){
+  const cur=(ui.page==='recipe'||ui.page==='list')?'menu':ui.page;
+  $$('#rail button').forEach(b=>{if(b.dataset.v===cur)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+}
+const pill=(l,v,s,cls)=>`<div class="pill"><div class="l">${l}</div><div class="v ${cls||''}">${v}</div>${s?`<div class="s ${cls||''}">${s}</div>`:'<div class="s">&nbsp;</div>'}</div>`;
+function renderPills(){
+  let h='';
+  if(ui.page==='stock'){
+    const lo=S.stock.filter(s=>stStatus(s)==='low').length,out=S.stock.filter(s=>stStatus(s)==='out').length;
+    h=pill('จำนวนรายการ',S.stock.length,'รายการ')+pill('มูลค่า Stock','฿'+f0(stockValue()),'ราคา × คงเหลือ')+pill('ใกล้หมด',lo,'รายการ',lo?'warn':'')+pill('หมดแล้ว',out,'รายการ',out?'bad':'');
+  }else if(ui.page==='summary'){
+    const bad=S.menus.filter(m=>fcStatus(fcOf(m,menuCost(m)))==='bad').length,a=avgFC(S.menus);
+    h=pill('จำนวนเมนู',S.menus.length,'เมนู')+pill('Food Cost เฉลี่ย',a==null?'—':f1(a)+'%',a==null?'ยังไม่มีราคาขาย':STLBL[fcStatus(a)],fcStatus(a)||'')+pill('เมนูที่สูงเกินเป้า',bad,'เมนู',bad?'bad':'')+pill('เป้า Food Cost',fmtT()+'%','');
+  }else if(ui.page==='menu'||ui.page==='list'){
+    const key=ui.page==='list'?ui.listKey:((catDefs()[ui.pos]||{}).key||'__all');
+    const ms=menusOf(key).map(i=>S.menus[i]),a=avgFC(ms);
+    const bad=ms.filter(m=>fcStatus(fcOf(m,menuCost(m)))==='bad').length;
+    const none=ms.filter(m=>{const sv=servings(m);return sv&&sv.n===0}).length;
+    h=pill('เมนูใน'+(key==='__all'?'ร้าน':'หมวด'),ms.length,'เมนู')+
+      pill('Food Cost เฉลี่ย',a==null?'—':f1(a)+'%',a==null?'ยังไม่มีราคาขาย':STLBL[fcStatus(a)],fcStatus(a)||'')+
+      pill('สูงเกินเป้า',bad,'เมนู',bad?'bad':'')+pill('Stock ทำไม่ได้',none,'เมนู',none?'bad':'');
+  }else{
+    const m=S.menus[ui.idx];
+    const cost=menuCost(m),fc=fcOf(m,cost),st=fcStatus(fc),sv=servings(m);
+    h=pill('ต้นทุน/จาน',baht(cost),'')+
+      pill('Food Cost',fc==null?'—':f1(fc)+'%',fc==null?'ยังไม่ใส่ราคาขาย':STLBL[st],st||'')+
+      (m.price>0?pill('กำไร/จาน',baht(m.price-cost),'',m.price-cost<0?'bad':''):pill('ราคาที่ควรขาย',baht(suggestPrice(cost)),'เมื่อ FC '+fmtT()+'%'))+
+      (sv?pill('Stock ทำได้',sv.n+' จาน','ติดที่ '+esc(sv.who.n),sv.n===0?'bad':sv.n<=5?'warn':''):pill('Stock ทำได้','—','ไม่ได้ผูก Stock'));
+  }
+  $('#pills').innerHTML=h;
+}
+function renderAll(){renderHeader();renderRail();renderView();renderPills()}
+const foot='<p class="foot">ราคาและจำนวนในตัวอย่างเป็นตัวเลขสมมติ กรุณาแก้ไขเป็นราคาและปริมาณจริงของร้านก่อนใช้งาน</p>';
+function renderView(){
+  if(ui.page==='stock')view.innerHTML=viewStock()+foot;
+  else if(ui.page==='summary')view.innerHTML=viewSummary()+foot;
+  else if(ui.page==='recipe'){view.innerHTML=viewRecipe()+foot;updateRecipeCalc(true)}
+  else if(ui.page==='list')view.innerHTML=viewList()+foot;
+  else{view.innerHTML=viewMenu()+foot;layoutCarousel()}
+}
+
+/* =====================================================================
+   หน้าเมนู (cover-flow)
+   ===================================================================== */
+const catGradient=key=>{const h=CAT_HUE[key];return h==null?'linear-gradient(155deg,hsl(200 18% 34%),hsl(205 25% 14%))':`radial-gradient(120% 80% at 20% 0%,hsl(${h} 70% 52% / .55),transparent 60%),linear-gradient(155deg,hsl(${h} 52% 36%),hsl(${(h+32)%360} 58% 15%))`};
+function catCoverHTML(c,k,total){
+  const ms=c.list.map(i=>S.menus[i]),n=ms.length,a=avgFC(ms),st=fcStatus(a);
+  const withImg=ms.find(m=>m.img);
+  const bg=withImg?`<img class="bg" src="${withImg.img}" alt="" draggable="false">`:`<div class="bg" style="background:${catGradient(c.key)}"><i class="ti ${CAT_ICON[c.key]||'ti-tools-kitchen-2'} ghost" aria-hidden="true"></i></div>`;
+  const badge=!n?`<span class="fcb none">ยังไม่มีเมนู</span>`:a==null?`<span class="fcb none">ยังไม่ใส่ราคาขาย</span>`:`<span class="fcb ${st}"><i class="ti ${STICON[st]}" aria-hidden="true"></i>${f1(a)}% · ${STLBL[st]}</span>`;
+  const avgCost=n?ms.reduce((x,m)=>x+menuCost(m),0)/n:0;
+  return `<div class="cover${n?'':' zero'}" data-pos="${k}" data-key="${c.key}" role="button" aria-label="หมวด ${esc(c.label)} ${n} เมนู${n&&a!=null?' Food Cost เฉลี่ย '+f1(a)+'% '+STLBL[st]:''}">${bg}<div class="shade"></div>${badge}<span class="tab">${k+1} / ${total}</span><div class="info"><h3>${esc(c.label)}</h3><p>${n} เมนู${n?' · ต้นทุนเฉลี่ย '+baht(avgCost):''}</p></div></div>`;
+}
+function viewMenu(){
+  const defs=catDefs();ui.pos=clamp(ui.pos,0,defs.length-1);
+  return `<div class="stage" id="stage" aria-roledescription="carousel" aria-label="หมวดหมู่เมนู">${defs.map((c,k)=>catCoverHTML(c,k,defs.length)).join('')}</div>
+  <div class="carctl">
+    <button class="round" data-act="prev" aria-label="หมวดก่อนหน้า"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+    <button class="btn primary" id="openBtn" data-act="open">ดูรายการเมนูในหมวดนี้</button>
+    <button class="round" data-act="next" aria-label="หมวดถัดไป"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+    <button class="btn" data-act="addmenu"><i class="ti ti-plus" aria-hidden="true"></i>เพิ่มเมนู</button>
+  </div>`;
+}
+const SC=[1,.84,.72,.6],TX=[0,.82,1.4,1.8],OP=[1,.82,.55,.3],BR=[1,.78,.58,.42];
+function layoutCarousel(){
+  const st=$('#stage');if(!st)return;
+  const n=$$('.cover',st).length-1;
+  const W=Math.round(clamp(st.clientWidth*.5,190,300)),H=Math.round(W*1.33);
+  st.style.height=(H+46)+'px';st.style.setProperty('--w',W+'px');
+  $$('.cover',st).forEach(el=>{
+    const k=+el.dataset.pos,off=k-ui.pos,a=Math.abs(off),sg=Math.sign(off);
+    el.style.width=W+'px';el.style.height=H+'px';el.style.marginLeft=(-W/2)+'px';
+    if(a>2){
+      el.style.transform=`translateX(${sg*TX[2]*W}px) scale(.5)`;el.style.opacity=0;el.style.filter='brightness(.3)';el.style.pointerEvents='none';el.style.zIndex=1;
+    }else{
+      el.style.transform=`translateX(${sg*TX[a]*W}px) scale(${SC[a]})`;el.style.opacity=OP[a];el.style.filter=`brightness(${BR[a]})`;el.style.pointerEvents='auto';el.style.zIndex=10-a;
+    }
+    el.tabIndex=a===0?0:-1;el.setAttribute('aria-hidden',a>2?'true':'false');
+    if(a===0)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current');
+  });
+  const ob=$('#openBtn');if(ob){ob.disabled=false}
+  const pv=$('[data-act=prev]'),nx=$('[data-act=next]');if(pv)pv.disabled=ui.pos<=0;if(nx)nx.disabled=ui.pos>=n;
+}
+function setPos(p){
+  const n=$$('#stage .cover').length-1;p=clamp(p,0,n);
+  if(p===ui.pos)return;
+  ui.pos=p;layoutCarousel();renderPills();
+}
+const moveBy=d=>setPos(ui.pos+d);
+function openMenu(mi){ui.from=ui.page==='summary'?'summary':'list';go('#menu/'+mi)}
+function coverClick(c){
+  const k=+c.dataset.pos;
+  if(k!==ui.pos){setPos(k);return}
+  go(listHash(c.dataset.key));
+}
+function addMenu(){
+  const key=ui.page==='list'?ui.listKey:((catDefs()[ui.pos]||{}).key||'__all');
+  const m={n:'เมนูใหม่',price:0,cat:MENU_CATS.includes(key)?key:'',items:[]};
+  if(key==='__fav')m.fav=true;
+  S.menus.push(m);save();ui.focusName=true;ui.from='list';ui.listKey=key;
+  go('#menu/'+(S.menus.length-1));
+}
+
+/* ---------- หน้ารายการเมนูในหมวด ---------- */
+function mrowHTML(mi){
+  const m=S.menus[mi],cost=menuCost(m),fc=fcOf(m,cost),st=fcStatus(fc),sv=servings(m);
+  const th=m.img?`<img src="${m.img}" alt="">`:`<span class="g" style="background:${catGradient(m.cat)}"><i class="ti ${CAT_ICON[m.cat]||'ti-tools-kitchen-2'}" aria-hidden="true"></i></span>`;
+  const svc=sv?(sv.n===0?chip('bad','Stock ทำไม่ได้','ti-circle-x'):sv.n<=5?chip('warn','Stock ~'+sv.n+' จาน','ti-alert-triangle'):chip('ok','Stock ~'+sv.n+' จาน','ti-circle-check')):'';
+  return `<li class="glass mrow">
+    <button class="mopen" data-act="openm" data-i="${mi}" aria-label="เปิดสูตร ${esc(m.n||'ยังไม่ตั้งชื่อ')}">
+      <span class="mth">${th}</span>
+      <span class="mbody"><span class="mname">${esc(m.n||'(ยังไม่ตั้งชื่อ)')}</span>
+        <span class="mmeta">${esc(m.cat||'ไม่ระบุหมวด')} · ต้นทุน ${baht(cost)}${m.price>0?' · ขาย '+baht(m.price):''}</span>
+        <span class="mchips">${fc==null?'<span class="chip none">ยังไม่ใส่ราคาขาย</span>':`<b class="${st}">${f1(fc)}%</b>${fcChip(st)}`}${svc}</span></span>
+    </button>
+    <button class="star" data-act="fav" data-i="${mi}" data-k="fav${mi}" aria-pressed="${!!m.fav}" aria-label="เมนูเด่น: ${esc(m.n||'')}" title="เมนูเด่น"><i class="ti ${m.fav?'ti-star-filled':'ti-star'}" aria-hidden="true"></i></button>
+  </li>`;
+}
+function viewList(){
+  const ids=menusOf(ui.listKey);
+  return `<div class="listbar"><h2>${esc(catLabel(ui.listKey))}</h2><button class="btn primary" data-act="addmenu"><i class="ti ti-plus" aria-hidden="true"></i>เพิ่มเมนู</button></div>`+
+    (ids.length?`<ul class="mlist">${ids.map(mrowHTML).join('')}</ul>`:`<div class="glass panel empty">ยังไม่มีเมนูในหมวดนี้ — กด “เพิ่มเมนู” เพื่อเริ่มสร้างสูตร</div>`);
+}
+
+const drag={x:null,y:0,swipeAt:0};
+view.addEventListener('pointerdown',e=>{
+  if(e.button>0||!e.target.closest('#stage'))return;
+  drag.x=e.clientX;drag.y=e.clientY;
+});
+addEventListener('pointerup',e=>{
+  if(drag.x==null)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=null;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){drag.swipeAt=performance.now();moveBy(dx<0?1:-1)}
+});
+addEventListener('pointercancel',()=>{drag.x=null});
+view.addEventListener('click',e=>{
+  const c=e.target.closest('.cover');if(!c||!view.contains(c))return;
+  if(performance.now()-drag.swipeAt<450)return;
+  coverClick(c);
+});
+let wheelT=0;
+view.addEventListener('wheel',e=>{
+  if(!e.target.closest('#stage'))return;
+  if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&Math.abs(e.deltaX)>8){
+    e.preventDefault();const t=performance.now();
+    if(t-wheelT>260){wheelT=t;moveBy(e.deltaX>0?1:-1)}
+  }
+},{passive:false});
+addEventListener('resize',()=>{if(ui.page==='menu')layoutCarousel()});
+
+/* =====================================================================
+   หน้าสูตรเมนู
+   ===================================================================== */
+function viewRecipe(){
+  const m=S.menus[ui.idx];
+  const thumb=m.img?`<img src="${m.img}" alt="รูปเมนู"><small>เปลี่ยนรูป</small>`:`<i class="ti ti-photo" aria-hidden="true"></i><small>เพิ่มรูป</small>`;
+  const menuCatOpts=`<option value=""${!m.cat?' selected':''}>— ไม่ระบุหมวด —</option>`+MENU_CATS.map(c=>`<option value="${c}"${c===m.cat?' selected':''}>${c}</option>`).join('');
+  return `<section aria-label="สูตรเมนู">
+  <div class="glass panel head">
+    <button class="thumb" id="thumb" data-act="pickimg" aria-label="อัปโหลดรูปเมนู" title="กดเพื่ออัปโหลดรูป">${thumb}</button>
+    <div class="hfields">
+      <label><span class="lblt">ชื่อเมนู</span><input type="text" id="mname" value="${esc(m.n)}" placeholder="ชื่อเมนู" autocomplete="off"></label>
+      <label><span class="lblt">หมวดเมนู</span><select id="mcat">${menuCatOpts}</select></label>
+    </div>
+    <div class="hacts">
+      <button class="btn" id="rmImg" data-act="rmimg"${m.img?'':' hidden'}><i class="ti ti-photo-off" aria-hidden="true"></i>ลบรูป</button>
+      <button class="btn" id="favBtn" data-act="fav" aria-pressed="${!!m.fav}"><i class="ti ${m.fav?'ti-star-filled':'ti-star'}" aria-hidden="true"></i>เมนูเด่น</button>
+      <button class="btn" data-act="dup"><i class="ti ti-copy" aria-hidden="true"></i>ทำซ้ำ</button>
+      <button class="btn danger" data-act="delmenu" data-confirm><i class="ti ti-trash" aria-hidden="true"></i>ลบเมนู</button>
+    </div>
+  </div>
+  <div class="glass panel">
+    <div class="hdr"><h2>วัตถุดิบ</h2></div>
+    <table class="tbl wide" id="ingTbl">
+      <thead><tr><th>วัตถุดิบ</th><th>หมวด</th><th>ราคาทุน (฿)</th><th>ราคาต่อ</th><th>ใช้ต่อจาน</th><th>ใช้ได้จริง %</th><th class="num">ต้นทุน ฿</th><th><span class="sr">ลบ</span></th></tr></thead>
+      <tbody id="ingBody">${ingRows(m)}</tbody>
+    </table>
+    <div style="margin-top:12px"><button class="btn primary" data-act="additem"><i class="ti ti-plus" aria-hidden="true"></i>เพิ่มวัตถุดิบ</button></div>
+  </div>
+  <div class="glass panel sum">
+    <div class="main"><div class="l">ต้นทุนต่อจาน</div><div class="big" id="sumCost">฿0.00</div></div>
+    <div class="sgrid">
+      <label class="box"><span class="l">ราคาขาย (฿) · ไม่บังคับ</span><input type="number" id="mprice" min="0" step="any" inputmode="decimal" placeholder="ยังไม่ใส่ราคา" value="${m.price>0?m.price:''}"></label>
+      <div class="box"><span class="l">Food Cost</span><span class="v" id="fcVal">—</span><span id="fcStatus"></span></div>
+      <div class="box"><span class="l">กำไรต่อจาน</span><span class="v" id="profit">—</span></div>
+      <div class="box"><span class="l">ราคาที่ควรขาย</span><span class="v" id="suggest">—</span><small id="suggestNote"></small></div>
+      <div class="box wide"><span class="l">Stock ทำได้อีก</span><span class="v" id="canMake">—</span><span id="canNote"></span></div>
+    </div>
+  </div>
+  <div class="glass panel">
+    <div class="hdr"><h2>สัดส่วนต้นทุนตามกลุ่มวัตถุดิบ</h2></div>
+    <div class="bar" id="bar" role="img" aria-label="สัดส่วนต้นทุน"></div>
+    <ul class="legend" id="legend"></ul>
+  </div>
+  </section>`;
+}
+function ingRow(m,i){
+  const it=m.items[i],r=resolve(it),lk=!!r.s,dis=lk?' disabled':'';
+  const k=`r${i}`;
+  let note='';
+  if(lk){const st=stStatus(r.s);note=`<span class="stnote">คงเหลือ <b>${fq(r.s.q)}</b> ${r.s.u} · ${stChip(st)}</span>`}
+  else note=`<input type="text" data-rf="n" data-k="${k}:n" value="${esc(it.n)}" placeholder="ชื่อวัตถุดิบ (กำหนดเอง)" aria-label="ชื่อวัตถุดิบ แถว ${i+1}" style="margin-top:6px" autocomplete="off">`;
+  return `<tr data-i="${i}">
+    <td class="c-name" data-label="วัตถุดิบ"><select data-rf="sid" data-k="${k}:sid" aria-label="วัตถุดิบ แถว ${i+1}">${stockOptions(lk?r.s.id:'')}</select>${note}</td>
+    <td data-label="หมวด"><select data-rf="c" data-k="${k}:c"${dis} aria-label="หมวด แถว ${i+1}">${catOptions(r.c)}</select></td>
+    <td data-label="ราคาทุน (฿)"><input type="number" data-rf="p" data-k="${k}:p" min="0" step="any" inputmode="decimal" value="${r.p}"${dis} aria-label="ราคาทุน แถว ${i+1}"></td>
+    <td data-label="ราคาต่อ"><select data-rf="u" data-k="${k}:u"${dis} aria-label="ราคาต่อ แถว ${i+1}">${unitOptions(r.u)}</select></td>
+    <td data-label="ใช้ต่อจาน"><span class="inwrap"><input type="number" data-rf="q" data-k="${k}:q" min="0" step="any" inputmode="decimal" value="${it.q}" aria-label="ปริมาณที่ใช้ต่อจาน แถว ${i+1}"><span class="unit" data-ul>${useUnit(r.u)}</span></span></td>
+    <td data-label="ใช้ได้จริง %"><span class="inwrap"><input type="number" data-rf="y" data-k="${k}:y" min="0" max="100" step="any" inputmode="decimal" value="${it.y}" aria-label="ใช้ได้จริง เปอร์เซ็นต์ แถว ${i+1}"><span class="unit">%</span></span></td>
+    <td class="num" data-label="ต้นทุน ฿" data-cost>0.00</td>
+    <td class="c-del"><button class="btn-del" data-act="delrow" data-i="${i}" data-confirm aria-label="ลบวัตถุดิบแถว ${i+1}" title="ลบแถว"><i class="ti ti-trash" aria-hidden="true"></i><span class="lbl">ลบ</span></button></td>
+  </tr>`;
+}
+function ingRows(m){return m.items.length?m.items.map((_,i)=>ingRow(m,i)).join(''):`<tr><td colspan="8" class="empty">ยังไม่มีวัตถุดิบ — กด “เพิ่มวัตถุดิบ” เพื่อเริ่มคำนวณ</td></tr>`}
+function rerenderRows(focusKey){
+  const m=S.menus[ui.idx];
+  keepFocus(()=>{$('#ingBody').innerHTML=ingRows(m)});
+  if(focusKey){const el=view.querySelector(`[data-k="${focusKey}"]`);if(el)el.focus()}
+  updateRecipeCalc();
+}
+function updateRecipeCalc(initial){
+  const m=S.menus[ui.idx];if(!m||ui.page!=='recipe')return;
+  const rows=$$('#ingBody tr[data-i]');
+  m.items.forEach((it,i)=>{const tr=rows[i];if(tr)tr.querySelector('[data-cost]').textContent=f2(itemCost(it))});
+  const cost=menuCost(m),fc=fcOf(m,cost),st=fcStatus(fc);
+  $('#sumCost').textContent=baht(cost);
+  $('#fcVal').textContent=fc==null?'—':f1(fc)+'%';
+  $('#fcVal').className='v '+(st||'');
+  $('#fcStatus').innerHTML=fc==null?'<small style="color:var(--mu)">ใส่ราคาขายเพื่อดู Food Cost</small>':fcChip(st);
+  const pr=$('#profit');
+  if(m.price>0){pr.textContent=baht(m.price-cost);pr.className='v '+(m.price-cost<0?'bad':'')}else{pr.textContent='—';pr.className='v'}
+  $('#suggest').textContent=cost>0?baht(suggestPrice(cost)):'—';
+  $('#suggestNote').textContent=`เมื่อ Food Cost = ${fmtT()}%`;
+  const sv=servings(m);
+  if(sv){
+    const c=sv.n===0?'bad':sv.n<=5?'warn':'ok',lb=sv.n===0?'ทำไม่ได้':sv.n<=5?'เหลือน้อย':'พอขาย';
+    $('#canMake').textContent=`~${sv.n} จาน`;$('#canMake').className='v '+c;
+    $('#canNote').innerHTML=`${chip(c,lb,sv.n===0?'ti-circle-x':sv.n<=5?'ti-alert-triangle':'ti-circle-check')} <small style="color:var(--mu)">ติดที่ ${esc(sv.who.n)}${stStatus(sv.who)==='out'?' (หมด)':''}</small>`;
+  }else{$('#canMake').textContent='—';$('#canMake').className='v';$('#canNote').innerHTML='<small style="color:var(--mu)">ไม่มีวัตถุดิบที่ผูกกับ Stock</small>'}
+  // breakdown
+  const by=new Map();
+  m.items.forEach(it=>{const c=itemCost(it);if(c<=0)return;const g=groupOf(resolve(it).c);by.set(g,(by.get(g)||0)+c)});
+  const arr=[...by.entries()].sort((a,b)=>b[1]-a[1]);
+  const tot=arr.reduce((a,x)=>a+x[1],0);
+  $('#bar').innerHTML=arr.map(([g,v])=>`<span style="width:${v/tot*100}%;background:${g.color}" title="${g.g}"></span>`).join('');
+  $('#bar').setAttribute('aria-label',arr.length?'สัดส่วนต้นทุน: '+arr.map(([g,v])=>`${g.g} ${f1(v/tot*100)}%`).join(', '):'ยังไม่มีต้นทุน');
+  $('#legend').innerHTML=arr.length?arr.map(([g,v])=>`<li><span class="sw" style="background:${g.color}"></span><span class="n">${g.g}</span><span class="v">${f1(v/tot*100)}% · ${baht(v)}</span></li>`).join(''):'<li class="empty" style="grid-column:1/-1;padding:6px 0">ยังไม่มีต้นทุน</li>';
+  if(!initial){renderHeader();renderPills()}
+}
+
+view.addEventListener('input',onField);
+view.addEventListener('change',onField);
+function onField(e){
+  const t=e.target;
+  const isSel=t.tagName==='SELECT';
+  if(e.type==='input'&&isSel)return;
+  if(e.type==='change'&&!isSel)return;
+  if(ui.page==='recipe'){
+    const m=S.menus[ui.idx];
+    if(t.id==='mname'){m.n=t.value;save();renderHeader();return}
+    if(t.id==='mprice'){m.price=Math.max(0,nz(t.value));save();updateRecipeCalc();return}
+    if(t.id==='mcat'){m.cat=t.value;save();renderHeader();return}
+    const f=t.dataset.rf;if(!f)return;
+    const tr=t.closest('tr');const i=+tr.dataset.i;const it=m.items[i];
+    if(f==='sid'){
+      if(t.value===''){const r=resolve(it);it.n=r.n;it.c=r.c;it.p=r.p;it.u=r.u;it.sid=''}
+      else{const s=stockOf(t.value);if(!s)return;it.sid=s.id;it.n=s.n;it.c=s.c;it.p=s.p;it.u=s.u}
+      save();rerenderRows();return;
+    }
+    if(f==='n')it.n=t.value;
+    else if(f==='c')it.c=t.value;
+    else if(f==='p')it.p=Math.max(0,nz(t.value));
+    else if(f==='u'){it.u=t.value;const ul=tr.querySelector('[data-ul]');if(ul)ul.textContent=useUnit(it.u)}
+    else if(f==='q')it.q=Math.max(0,nz(t.value));
+    else if(f==='y')it.y=Math.max(0,nz(t.value));
+    save();updateRecipeCalc();
+  }else if(ui.page==='stock'){
+    if(t.id==='sq')return;
+    const f=t.dataset.sf;if(!f)return;
+    const tr=t.closest('tr');const s=stockOf(tr.dataset.id);if(!s)return;
+    if(f==='n'){s.n=t.value;save();return}
+    if(f==='c'){s.c=t.value;save();keepFocus(()=>{$('#stockList').innerHTML=stockListHTML()});renderPills();return}
+    if(f==='p')s.p=Math.max(0,nz(t.value));
+    else if(f==='u')s.u=t.value;
+    else if(f==='q')s.q=Math.max(0,nz(t.value));
+    else if(f==='min')s.min=Math.max(0,nz(t.value));
+    save();updStockRow(tr,s);
+  }
+}
+$('#imgFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)handleImg(f)});
+function handleImg(file){
+  if(!/^image\//.test(file.type)){toast('ไฟล์นี้ไม่ใช่รูปภาพ');return}
+  const m=S.menus[ui.idx];if(!m)return;
+  const fr=new FileReader();
+  fr.onerror=()=>toast('อ่านไฟล์ไม่สำเร็จ');
+  fr.onload=()=>{
+    const im=new Image();
+    im.onerror=()=>toast('เปิดรูปนี้ไม่ได้');
+    im.onload=()=>{
+      const sc=Math.min(1,520/Math.max(im.width,im.height));
+      const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));
+      const cx=cv.getContext('2d');cx.fillStyle='#10201f';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);
+      const old=m.img;m.img=cv.toDataURL('image/jpeg',.72);
+      if(!save()){m.img=old;return}
+      if(ui.page==='recipe'&&S.menus[ui.idx]===m){$('#thumb').innerHTML=`<img src="${m.img}" alt="รูปเมนู"><small>เปลี่ยนรูป</small>`;$('#rmImg').hidden=false}
+      toast('อัปโหลดรูปแล้ว');
+    };
+    im.src=fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+
+/* =====================================================================
+   หน้า Stock
+   ===================================================================== */
+function viewStock(){
+  return `<div class="glass search"><i class="ti ti-search" aria-hidden="true"></i><input type="search" id="sq" placeholder="ค้นหาชื่อวัตถุดิบ" aria-label="ค้นหาชื่อวัตถุดิบ" value="${esc(ui.search)}" autocomplete="off"></div><div id="stockList">${stockListHTML()}</div>`;
+}
+const stockMatch=s=>{const q=ui.search.trim().toLowerCase();return !q||s.n.toLowerCase().includes(q)};
+function stockRow(s){
+  const st=stStatus(s);
+  return `<tr data-id="${s.id}">
+    <td class="c-name" data-label="ชื่อวัตถุดิบ"><input type="text" data-sf="n" data-k="${s.id}:n" value="${esc(s.n)}" aria-label="ชื่อวัตถุดิบ" autocomplete="off"></td>
+    <td data-label="ชนิด"><select data-sf="c" data-k="${s.id}:c" aria-label="ชนิด ${esc(s.n)}">${catOptions(s.c)}</select></td>
+    <td data-label="ราคาทุน (฿)"><input type="number" data-sf="p" data-k="${s.id}:p" min="0" step="any" inputmode="decimal" value="${s.p}" aria-label="ราคาทุน ${esc(s.n)}"></td>
+    <td data-label="ราคาต่อ"><select data-sf="u" data-k="${s.id}:u" aria-label="ราคาต่อ ${esc(s.n)}">${unitOptions(s.u)}</select></td>
+    <td data-label="คงเหลือ"><span class="inwrap"><input type="number" data-sf="q" data-k="${s.id}:q" min="0" step="any" inputmode="decimal" value="${s.q}" aria-label="คงเหลือ ${esc(s.n)}"><span class="unit" data-ul>${s.u}</span></span></td>
+    <td data-label="แจ้งเตือนเมื่อเหลือ"><span class="inwrap"><input type="number" data-sf="min" data-k="${s.id}:min" min="0" step="any" inputmode="decimal" value="${s.min}" aria-label="แจ้งเตือนเมื่อเหลือ ${esc(s.n)}"><span class="unit" data-ul>${s.u}</span></span></td>
+    <td class="num" data-label="มูลค่า ฿" data-val>${f2(s.p*s.q)}</td>
+    <td data-label="สถานะ" data-stat>${stChip(st)}</td>
+    <td class="c-del"><button class="btn-del" data-act="delstock" data-id="${s.id}" data-confirm aria-label="ลบ ${esc(s.n)}" title="ลบรายการ"><i class="ti ti-trash" aria-hidden="true"></i><span class="lbl">ลบ</span></button></td>
+  </tr>`;
+}
+function stockListHTML(){
+  const searching=ui.search.trim()!=='';
+  let h='';
+  [...GROUPS,NOGROUP].forEach(g=>{
+    const all=S.stock.filter(s=>groupOf(s.c)===g),list=all.filter(stockMatch);
+    if(g===NOGROUP&&!list.length)return;
+    if(searching&&!list.length)return;
+    const val=list.reduce((a,s)=>a+s.p*s.q,0);
+    h+=`<section class="glass sec" data-g="${g.g}" aria-label="${g.g}">
+      <div class="shd"><h2><span class="dot" style="background:${g.color}"></span>${g.g}</h2><span class="meta" data-meta>${list.length} รายการ · มูลค่า ฿${f0(val)}</span>
+      ${g===NOGROUP?'':`<button class="btn" data-act="addstock" data-g="${g.g}"><i class="ti ti-plus" aria-hidden="true"></i>เพิ่มใน ${g.g}</button>`}</div>
+      ${list.length?`<table class="tbl wide"><thead><tr><th>ชื่อวัตถุดิบ</th><th>ชนิด</th><th>ราคาทุน (฿)</th><th>ราคาต่อ</th><th>คงเหลือ</th><th>แจ้งเตือนเมื่อเหลือ</th><th class="num">มูลค่า ฿</th><th>สถานะ</th><th><span class="sr">ลบ</span></th></tr></thead><tbody>${list.map(stockRow).join('')}</tbody></table>`:'<div class="empty">ยังไม่มีรายการในกลุ่มนี้</div>'}
+    </section>`;
+  });
+  if(!h)h='<div class="glass panel empty">ไม่พบวัตถุดิบที่ตรงกับคำค้นหา</div>';
+  return h;
+}
+function updStockRow(tr,s){
+  tr.querySelector('[data-val]').textContent=f2(s.p*s.q);
+  tr.querySelector('[data-stat]').innerHTML=stChip(stStatus(s));
+  $$('[data-ul]',tr).forEach(x=>x.textContent=s.u);
+  $$('.sec',view).forEach(sec=>{
+    const list=S.stock.filter(x=>groupOf(x.c).g===sec.dataset.g&&stockMatch(x));
+    sec.querySelector('[data-meta]').textContent=`${list.length} รายการ · มูลค่า ฿${f0(list.reduce((a,x)=>a+x.p*x.q,0))}`;
+  });
+  renderHeader();renderPills();
+}
+view.addEventListener('input',e=>{
+  if(e.target.id!=='sq')return;
+  ui.search=e.target.value;$('#stockList').innerHTML=stockListHTML();
+});
+function addStock(gname){
+  const g=GROUPS.find(x=>x.g===gname);if(!g)return;
+  const s={id:'s'+(S.nextId++),n:'วัตถุดิบใหม่',c:g.subs[0],p:0,u:'กก.',q:0,min:0};
+  S.stock.push(s);save();ui.search='';
+  $('#sq').value='';$('#stockList').innerHTML=stockListHTML();renderHeader();renderPills();
+  const el=view.querySelector(`[data-k="${s.id}:n"]`);if(el){el.scrollIntoView({block:'center'});el.focus();el.select()}
+}
+function delStock(id){
+  const s=stockOf(id);if(!s)return;
+  let linked=0;
+  S.menus.forEach(m=>m.items.forEach(it=>{if(it.sid===id){it.n=s.n;it.c=s.c;it.p=s.p;it.u=s.u;it.sid='';linked++}}));
+  S.stock=S.stock.filter(x=>x.id!==id);save();
+  $('#stockList').innerHTML=stockListHTML();renderHeader();renderPills();
+  toast(linked?`ลบแล้ว · เมนู ${linked} รายการยังคงต้นทุนเดิม`:'ลบรายการแล้ว');
+}
+
+/* =====================================================================
+   หน้าสรุป Food Cost
+   ===================================================================== */
+function viewSummary(){
+  if(!S.menus.length)return '<div class="glass panel empty">ยังไม่มีเมนู</div>';
+  let body='';
+  [...MENU_CATS,''].forEach(cat=>{
+    const list=S.menus.map((m,i)=>({m,i})).filter(x=>cat?x.m.cat===cat:!MENU_CATS.includes(x.m.cat));
+    if(!list.length)return;
+    const a=avgFC(list.map(x=>x.m));
+    body+=`<tr class="grp"><th colspan="6">${cat||'ไม่ระบุหมวด'}<span>${list.length} เมนู · FC เฉลี่ย ${a==null?'—':f1(a)+'%'}</span></th></tr>`;
+    list.forEach(({m,i})=>{
+      const cost=menuCost(m),fc=fcOf(m,cost),st=fcStatus(fc);
+      body+=`<tr>
+        <td class="c-name" data-label="เมนู"><button class="linkbtn" data-act="openm" data-i="${i}">${esc(m.n||'(ยังไม่ตั้งชื่อ)')}</button></td>
+        <td class="num" data-label="ต้นทุน/จาน">${baht(cost)}</td>
+        <td class="num" data-label="ราคาขาย">${m.price>0?baht(m.price):'—'}</td>
+        <td data-label="Food Cost">${fc==null?'<span class="chip none">ยังไม่ใส่ราคาขาย</span>':`<b class="${st}" style="margin-right:8px">${f1(fc)}%</b>${fcChip(st)}`}</td>
+        <td class="num" data-label="กำไร/จาน"${m.price>0&&m.price-cost<0?' style="color:var(--bad)"':''}>${m.price>0?baht(m.price-cost):'—'}</td>
+        <td class="num" data-label="ราคาแนะนำ">${cost>0?baht(suggestPrice(cost)):'—'}</td></tr>`;
+    });
+  });
+  return `<div class="glass panel"><table class="tbl sm">
+    <thead><tr><th>เมนู</th><th class="num">ต้นทุน/จาน</th><th class="num">ราคาขาย</th><th>Food Cost</th><th class="num">กำไร/จาน</th><th class="num">ราคาแนะนำ</th></tr></thead>
+    <tbody>${body}</tbody></table></div>`;
+}
+
+/* =====================================================================
+   popover: ตัวกรอง / ตั้งค่า
+   ===================================================================== */
+function renderChips(){
+  $('#chips').innerHTML=catDefs().map(c=>{const n=c.list.length,cur=ui.page==='list'&&ui.listKey===c.key;
+    return `<button class="fchip" data-act="filter" data-v="${c.key}" aria-pressed="${cur}"${n===0&&!cur?' disabled':''}>${c.label}<b>${n}</b></button>`}).join('');
+}
+function setPop(open){
+  ui.pop=open;const p=$('#pop');p.hidden=!open;$('#popBtn').setAttribute('aria-expanded',String(open));
+  if(open){$('#targetIn').value=+S.target.toFixed(2);renderChips()}
+}
+$('#targetIn').addEventListener('input',e=>{
+  const v=parseFloat(e.target.value);
+  if(!(v>0&&v<100))return;
+  S.target=v;save();
+  if(ui.page==='recipe'){updateRecipeCalc()}
+  else{const sp=window.scrollY;renderAll();window.scrollTo(0,sp)}
+});
+$('#targetIn').addEventListener('blur',e=>{e.target.value=+S.target.toFixed(2)});
+document.addEventListener('click',e=>{
+  if(ui.pop&&!e.target.closest('#pop')&&!e.target.closest('#popBtn'))setPop(false);
+});
+
+/* =====================================================================
+   จัดหมวดอัตโนมัติ / คัดลอกสรุป
+   ===================================================================== */
+function autoCat(){
+  let n=0;
+  S.stock.forEach(s=>{if(!s.c){const c=guess(STOCK_RULES,s.n);if(c){s.c=c;n++}}});
+  S.menus.forEach(m=>{
+    if(!m.cat){const c=guess(MENU_RULES,m.n);if(c){m.cat=c;n++}}
+    m.items.forEach(it=>{if(!it.sid&&!it.c){const c=guess(STOCK_RULES,it.n);if(c){it.c=c;n++}}});
+  });
+  save();renderAll();renderChips();
+  toast(n?`จัดหมวดอัตโนมัติให้ ${n} รายการ`:'ไม่มีรายการที่ต้องจัดหมวด (หรือเดาหมวดไม่ได้)');
+}
+function summaryText(){
+  const L=[`สรุปต้นทุนต่อจาน · เป้า Food Cost ${fmtT()}%`];
+  S.menus.forEach(m=>{
+    const cost=menuCost(m),fc=fcOf(m,cost),st=fcStatus(fc);
+    L.push(`• ${m.n||'(ยังไม่ตั้งชื่อ)'}${m.cat?` [${m.cat}]`:''}: ต้นทุน ${baht(cost)}`+(m.price>0?` | ขาย ${baht(m.price)} | FC ${f1(fc)}% (${STLBL[st]}) | กำไร ${baht(m.price-cost)}`:' | ยังไม่ใส่ราคาขาย')+` | ราคาแนะนำ ${baht(suggestPrice(cost))}`);
+  });
+  const a=avgFC(S.menus);if(a!=null)L.push(`Food Cost เฉลี่ย ${f1(a)}%`);
+  return L.join('\n');
+}
+async function copySummary(){
+  const text=summaryText();
+  try{await navigator.clipboard.writeText(text);toast('คัดลอกสรุปแล้ว')}
+  catch(e){
+    try{
+      const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();
+      const ok=document.execCommand('copy');ta.remove();
+      toast(ok?'คัดลอกสรุปแล้ว':'คัดลอกไม่สำเร็จ');
+    }catch(e2){toast('คัดลอกไม่สำเร็จ')}
+  }
+}
+
+/* =====================================================================
+   ปุ่มต่างๆ (กดสองครั้งเพื่อลบ)
+   ===================================================================== */
+function arm(b){
+  b._armed=true;b._orig=b.innerHTML;b._lab=b.getAttribute('aria-label');
+  b.classList.add('armed');b.innerHTML='กดอีกครั้งเพื่อลบ';b.removeAttribute('aria-label');
+  b._t=setTimeout(()=>disarm(b),3500);
+}
+function disarm(b){
+  clearTimeout(b._t);if(!b._armed)return;b._armed=false;
+  b.classList.remove('armed');b.innerHTML=b._orig;if(b._lab!=null)b.setAttribute('aria-label',b._lab);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  if(b.hasAttribute('data-confirm')){if(!b._armed){arm(b);return}disarm(b)}
+  act(b);
+});
+function act(b){
+  const a=b.dataset.act;
+  switch(a){
+    case'back':go(backTarget());break;
+    case'pop':setPop(!ui.pop);break;
+    case'nav':go('#'+b.dataset.v);break;
+    case'filter':setPop(false);go(listHash(b.dataset.v));break;
+    case'autocat':autoCat();break;
+    case'copy':copySummary();break;
+    case'prev':moveBy(-1);break;
+    case'next':moveBy(1);break;
+    case'open':{const d=catDefs()[ui.pos];if(d)go(listHash(d.key));break}
+    case'addmenu':addMenu();break;
+    case'openm':openMenu(+b.dataset.i);break;
+    case'pickimg':$('#imgFile').click();break;
+    case'rmimg':{const m=S.menus[ui.idx];delete m.img;save();$('#thumb').innerHTML='<i class="ti ti-photo" aria-hidden="true"></i><small>เพิ่มรูป</small>';$('#rmImg').hidden=true;toast('ลบรูปแล้ว');break}
+    case'dup':{
+      const m=JSON.parse(JSON.stringify(S.menus[ui.idx]));m.n=(m.n||'เมนู')+' (สำเนา)';
+      S.menus.splice(ui.idx+1,0,m);save();go('#menu/'+(ui.idx+1));toast('ทำซ้ำเมนูแล้ว');break}
+    case'delmenu':{
+      const t=backTarget();S.menus.splice(ui.idx,1);save();ui.idx=null;
+      toast('ลบเมนูแล้ว');go(t);break}
+    case'additem':{
+      const m=S.menus[ui.idx];m.items.push({sid:'',n:'',c:'',p:0,u:'กก.',q:0,y:100});save();
+      const i=m.items.length-1;rerenderRows();
+      const el=view.querySelector(`[data-k="r${i}:sid"]`);if(el){el.scrollIntoView({block:'center'});el.focus()}
+      break}
+    case'delrow':{const m=S.menus[ui.idx];m.items.splice(+b.dataset.i,1);save();rerenderRows();break}
+    case'fav':{
+      const i=b.dataset.i!=null?+b.dataset.i:ui.idx;const m=S.menus[i];if(!m)break;
+      if(m.fav)delete m.fav;else m.fav=true;save();
+      toast(m.fav?'ตั้งเป็นเมนูเด่นแล้ว':'เอาออกจากเมนูเด่นแล้ว');
+      if(ui.page==='list'){renderHeader();view.innerHTML=viewList()+foot;renderPills();const el=view.querySelector(`[data-k="fav${i}"]`);if(el)el.focus()}
+      else{b.setAttribute('aria-pressed',String(!!m.fav));b.innerHTML=`<i class="ti ${m.fav?'ti-star-filled':'ti-star'}" aria-hidden="true"></i>เมนูเด่น`}
+      break}
+    case'addstock':addStock(b.dataset.g);break;
+    case'delstock':delStock(b.dataset.id);break;
+  }
+}
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(ui.pop){setPop(false);$('#popBtn').focus();return}
+    if(ui.page==='recipe'||ui.page==='list')go(backTarget());
+    return;
+  }
+  if(ui.page!=='menu')return;
+  const tg=e.target.tagName;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA')return;
+    e.preventDefault();moveBy(e.key==='ArrowRight'?1:-1);
+  }else if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('cover')){
+    e.preventDefault();coverClick(e.target);
+  }
+});
+addEventListener('hashchange',route);
+addEventListener('storage',e=>{if(e.key===KEY){S=load();route()}});
+
+route();
+</script>
+</body>
+</html>
